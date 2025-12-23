@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>JOSH ARCADE - Modern Retro</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: radial-gradient(circle at top, #222, #050509);
+            color: #f5f5f5;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* ---------- START SCREEN ---------- */
+
+        #startOverlay {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at top, #0b1020, #020308);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            transition: opacity 0.4s ease;
+        }
+
+        #startOverlay.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .start-card {
+            padding: 32px 40px;
+            border-radius: 24px;
+            background: rgba(6, 8, 24, 0.95);
+            border: 1px solid rgba(148, 255, 255, 0.35);
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.9);
+            text-align: center;
+            max-width: 480px;
+            margin: 0 16px;
+        }
+
+        .start-logo {
+            font-size: 2.1rem;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            color: #9effff;
+            text-shadow: 0 0 12px rgba(158, 255, 255, 0.8);
+            margin-bottom: 12px;
+        }
+
+        .start-subtitle {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.22em;
+            opacity: 0.8;
+            margin-bottom: 20px;
+        }
+
+        .start-name {
+            font-size: 1.35rem;
+            margin-bottom: 18px;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+        }
+
+        .start-name span {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #ff8a65, #ffca28);
+            color: #150b02;
+            font-weight: 700;
+            animation: nameGlow 2.2s ease-in-out infinite alternate;
+        }
+
+        @keyframes nameGlow {
+            0% {
+                box-shadow: 0 0 8px rgba(255, 202, 40, 0.6);
+                transform: translateY(0);
+            }
+            100% {
+                box-shadow: 0 0 24px rgba(255, 202, 40, 1);
+                transform: translateY(-2px);
+            }
+        }
+
+        .start-text {
+            font-size: 0.9rem;
+            opacity: 0.85;
+            margin-bottom: 22px;
+            line-height: 1.6;
+        }
+
+        .start-games {
+            font-size: 0.8rem;
+            opacity: 0.7;
+            margin-bottom: 22px;
+        }
+
+        .start-hint {
+            font-size: 0.8rem;
+            opacity: 0.75;
+            margin-top: 10px;
+        }
+
+        .start-button {
+            border: none;
+            border-radius: 999px;
+            padding: 10px 24px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            cursor: pointer;
+            background: linear-gradient(90deg, #46f7ff, #9c27ff);
+            color: #050509;
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.8);
+            transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.1s ease;
+        }
+
+        .start-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 16px 36px rgba(0, 0, 0, 0.9);
+            filter: brightness(1.05);
+        }
+
+        .start-button:active {
+            transform: translateY(0);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.9);
+        }
+
+        /* ---------- MAIN UI ---------- */
+
+        header {
+            padding: 16px 24px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            backdrop-filter: blur(10px);
+            background: linear-gradient(to right, rgba(0, 0, 0, 0.6), rgba(20, 20, 40, 0.7));
+        }
+
+        .logo {
+            font-weight: 800;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            font-size: 1rem;
+            color: #9effff;
+            text-shadow: 0 0 10px rgba(158, 255, 255, 0.7);
+        }
+
+        .logo-sub {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 0.18em;
+            opacity: 0.8;
+            margin-top: 4px;
+        }
+
+        .tagline {
+            font-size: 0.8rem;
+            opacity: 0.85;
+        }
+
+        .tagline span {
+            font-weight: 600;
+            color: #ffe082;
+        }
+
+        main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 16px;
+            gap: 16px;
+        }
+
+        .top-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .game-select {
+            flex: 1 1 220px;
+            padding: 16px;
+            border-radius: 14px;
+            background: rgba(0, 0, 0, 0.35);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6);
+        }
+
+        .game-select h2 {
+            margin-top: 0;
+            font-size: 1rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            opacity: 0.85;
+        }
+
+        .game-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .game-btn {
+            border-radius: 999px;
+            padding: 8px 10px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            background: rgba(10, 10, 30, 0.8);
+            color: inherit;
+            cursor: pointer;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: transform 0.08s ease, box-shadow 0.08s ease, border-color 0.08s;
+        }
+
+        .game-btn span {
+            font-size: 0.7rem;
+            opacity: 0.7;
+        }
+
+        .game-btn.active {
+            border-color: #46f7ff;
+            box-shadow: 0 0 16px rgba(70, 247, 255, 0.5);
+        }
+
+        .game-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.7);
+        }
+
+        .instructions {
+            margin-top: 12px;
+            font-size: 0.85rem;
+            line-height: 1.5;
+            opacity: 0.9;
+        }
+
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 0.85rem;
+            margin-top: 8px;
+            opacity: 0.9;
+        }
+
+        .status-label {
+            opacity: 0.8;
+        }
+
+        .status-value {
+            font-weight: 600;
+        }
+
+        .canvas-wrap {
+            flex: 2 1 320px;
+            display: flex;
+            align-items: stretch;
+            justify-content: center;
+        }
+
+        .canvas-card {
+            border-radius: 16px;
+            background: radial-gradient(circle at top, #161629, #050509);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            padding: 12px;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.8);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 520px;
+        }
+
+        canvas {
+            border-radius: 12px;
+            background: #050509;
+            display: block;
+            width: 100%;
+            height: auto;
+        }
+
+        .canvas-footer {
+            margin-top: 8px;
+            font-size: 0.8rem;
+            opacity: 0.75;
+        }
+
+        footer {
+            padding: 8px 16px 14px;
+            font-size: 0.75rem;
+            text-align: center;
+            opacity: 0.7;
+        }
+
+        footer code {
+            background: rgba(0, 0, 0, 0.4);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+        }
+
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 4px;
+            }
+
+            .canvas-card {
+                max-width: 100%;
+            }
+
+            .start-card {
+                padding: 24px 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- FULL SCREEN START PAGE -->
+<div id="startOverlay">
+    <div class="start-card">
+        <div class="start-logo">JOSH ARCADE</div>
+        <div class="start-subtitle">Modern Retro Classics</div>
+        <div class="start-name">
+            Created by <span>Joshua&nbsp;McCarn</span>
+        </div>
+        <div class="start-text">
+            Welcome to your very own modern arcade.
+            Play remixed versions of <strong>Centipede</strong>, <strong>Galaga</strong>,
+            <strong>Mr. Do!</strong> and <strong>Pac-Man</strong> right in your browser.
+        </div>
+        <div class="start-games">
+            Use the <strong>arrow keys</strong> to move.<br>
+            Press <strong>Space</strong> to shoot in the shooter games.
+        </div>
+        <button id="startButton" class="start-button">
+            Press Start
+        </button>
+        <div class="start-hint">
+            Tip: You can also press <strong>Enter</strong> or <strong>Space</strong> to start.
+        </div>
+    </div>
+</div>
+
+<header>
+    <div>
+        <div class="logo">JOSH ARCADE</div>
+        <div class="logo-sub">Modern Retro Browser Collection</div>
+    </div>
+    <div class="tagline">
+        Designed &amp; built by <span>Joshua McCarn</span>
+    </div>
+</header>
+
+<main>
+    <div class="top-row">
+        <section class="game-select">
+            <h2>Choose Your Game</h2>
+            <div class="game-buttons">
+                <button class="game-btn active" data-game="centipede">
+                    Centipede Neo
+                    <span>Arrow keys + Space</span>
+                </button>
+                <button class="game-btn" data-game="galaga">
+                    Galaga Remix
+                    <span>Arrow keys + Space</span>
+                </button>
+                <button class="game-btn" data-game="mrdo">
+                    Mr. Do! Dash
+                    <span>Arrow keys</span>
+                </button>
+                <button class="game-btn" data-game="pacman">
+                    Pac-Man Grid
+                    <span>Arrow keys</span>
+                </button>
+            </div>
+
+            <div class="instructions" id="instructions">
+                <strong>Centipede Neo:</strong> Move left/right with the arrow keys and shoot with Space.
+                Hit all the segments before they reach you at the bottom!
+            </div>
+
+            <div class="status-bar">
+                <div><span class="status-label">Score:</span> <span class="status-value" id="score">0</span></div>
+                <div><span class="status-label">Lives:</span> <span class="status-value" id="lives">3</span></div>
+                <div><span class="status-label">Game:</span> <span class="status-value" id="gameName">Centipede Neo</span></div>
+            </div>
+        </section>
+
+        <section class="canvas-wrap">
+            <div class="canvas-card">
+                <canvas id="gameCanvas" width="420" height="560"></canvas>
+                <div class="canvas-footer">
+                    Tip: Click anywhere on the page, then use the arrow keys (and space) to play.
+                </div>
+            </div>
+        </section>
+    </div>
+</main>
+
+<footer>
+    To link to this page from another file, use:
+    <code>&lt;a href="arcade.html"&gt;Play JOSH ARCADE&lt;/a&gt;</code>
+</footer>
+
+<script>
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+
+let keys = {};
+let lastTime = 0;
+let score = 0;
+let lives = 3;
+let activeGame = "centipede";
+let shootCooldown = 0;
+
+const scoreEl = document.getElementById("score");
+const livesEl = document.getElementById("lives");
+const gameNameEl = document.getElementById("gameName");
+const instructionsEl = document.getElementById("instructions");
+
+document.addEventListener("keydown", (e) => {
+    keys[e.key.toLowerCase()] = true;
+});
+document.addEventListener("keyup", (e) => {
+    keys[e.key.toLowerCase()] = false;
+});
+
+/* START OVERLAY */
+const startOverlay = document.getElementById("startOverlay");
+const startButton = document.getElementById("startButton");
+let hasStarted = false;
+
+function startGame() {
+    if (hasStarted) return;
+    hasStarted = true;
+    startOverlay.classList.add("hidden");
+}
+
+startButton.addEventListener("click", startGame);
+window.addEventListener("keydown", (e) => {
+    if (!hasStarted && (e.key === "Enter" || e.key === " ")) {
+        startGame();
+    }
+});
+
+/* Helpers */
+function clamp(v, min, max) {
+    return Math.max(min, Math.min(max, v));
+}
+
+function rectsOverlap(a, b) {
+    return a.x < b.x + b.w &&
+           a.x + a.w > b.x &&
+           a.y < b.y + b.h &&
+           a.y + a.h > b.y;
+}
+
+function randomRange(min, max) {
+    return Math.random() * (max - min) + min;
+}
+
+/* Shared player & bullets */
+let player;
+let bullets = [];
+
+function resetPlayer() {
+    player = {
+        x: canvas.width / 2 - 16,
+        y: canvas.height - 40,
+        w: 32,
+        h: 16,
+        speed: 250
+    };
+}
+
+function updatePlayer(dt) {
+    let dir = 0;
+    if (keys["arrowleft"] || keys["a"]) dir -= 1;
+    if (keys["arrowright"] || keys["d"]) dir += 1;
+    player.x += dir * player.speed * dt;
+    player.x = clamp(player.x, 4, canvas.width - player.w - 4);
+}
+
+function drawPlayer(color) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.roundRect(player.x, player.y, player.w, player.h, 4);
+    ctx.fill();
+}
+
+function updateBullets(dt, speed, direction) {
+    bullets.forEach(b => {
+        b.y += direction * speed * dt;
+    });
+    bullets = bullets.filter(b => b.y + b.h >= 0 && b.y <= canvas.height);
+}
+
+function drawBullets(color) {
+    ctx.fillStyle = color;
+    bullets.forEach(b => {
+        ctx.fillRect(b.x, b.y, b.w, b.h);
+    });
+}
+
+function tryShoot() {
+    if (shootCooldown <= 0 && (keys[" "] || keys["space"])) {
+        bullets.push({
+            x: player.x + player.w / 2 - 2,
+            y: player.y - 10,
+            w: 4,
+            h: 10
+        });
+        shootCooldown = 0.25;
+    }
+}
+
+/* Game 1: Centipede-style */
+let centipedeSegments = [];
+
+const centipedeGame = {
+    name: "Centipede Neo",
+    instructions:
+        "<strong>Centipede Neo:</strong> Move left/right with the arrow keys and shoot with Space. " +
+        "Destroy all segments before they reach the bottom!",
+    init() {
+        score = 0;
+        lives = 3;
+        bullets = [];
+        resetPlayer();
+        centipedeSegments = [];
+        const cols = 12;
+        for (let i = 0; i < cols; i++) {
+            centipedeSegments.push({
+                x: 20 + i * 30,
+                y: 40,
+                w: 20,
+                h: 20,
+                dir: 1,
+                speed: 80
+            });
+        }
+    },
+    update(dt) {
+        shootCooldown -= dt;
+        updatePlayer(dt);
+        tryShoot();
+        updateBullets(dt, 260, -1);
+
+        centipedeSegments.forEach(seg => {
+            seg.x += seg.dir * seg.speed * dt;
+            if (seg.x <= 10 || seg.x + seg.w >= canvas.width - 10) {
+                seg.y += 24;
+                seg.dir *= -1;
+            }
+        });
+
+        centipedeSegments = centipedeSegments.filter(seg => {
+            let hit = false;
+            bullets = bullets.filter(b => {
+                if (!hit && rectsOverlap(
+                    { x: b.x, y: b.y, w: b.w, h: b.h },
+                    { x: seg.x, y: seg.y, w: seg.w, h: seg.h }
+                )) {
+                    hit = true;
+                    score += 10;
+                    return false;
+                }
+                return true;
+            });
+            return !hit;
+        });
+
+        for (let seg of centipedeSegments) {
+            if (seg.y + seg.h >= player.y) {
+                this.loseLife();
+                break;
+            }
+        }
+
+        if (centipedeSegments.length === 0) {
+            const cols = 12;
+            for (let i = 0; i < cols; i++) {
+                centipedeSegments.push({
+                    x: 20 + i * 30,
+                    y: 40,
+                    w: 20,
+                    h: 20,
+                    dir: i % 2 === 0 ? 1 : -1,
+                    speed: 80 + Math.random() * 40
+                });
+            }
+        }
+    },
+    loseLife() {
+        lives -= 1;
+        resetPlayer();
+        centipedeSegments.forEach(seg => seg.y = 40);
+        if (lives <= 0) {
+            alert("Game Over! Final score: " + score);
+            this.init();
+        }
+    },
+    draw() {
+        ctx.fillStyle = "#050509";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.strokeStyle = "rgba(45,235,255,0.05)";
+        for (let x = 0; x < canvas.width; x += 20) {
+            ctx.beginPath();
+            ctx.moveTo(x, 0);
+            ctx.lineTo(x, canvas.height);
+            ctx.stroke();
+        }
+
+        drawPlayer("#46f7ff");
+        drawBullets("#ffffff");
+
+        centipedeSegments.forEach((seg, i) => {
+            const hue = 120 + i * 8;
+            ctx.fillStyle = `hsl(${hue}, 80%, 55%)`;
+            ctx.beginPath();
+            ctx.arc(seg.x + seg.w / 2, seg.y + seg.h / 2, seg.w / 2, 0, Math.PI * 2);
+            ctx.fill();
+        });
+
+        ctx.strokeStyle = "rgba(255,255,255,0.25)";
+        ctx.beginPath();
+        ctx.moveTo(0, player.y - 4);
+        ctx.lineTo(canvas.width, player.y - 4);
+        ctx.stroke();
+    }
+};
+
+/* Game 2: Galaga-style */
+let galagaEnemies = [];
+let galagaTime = 0;
+
+const galagaGame = {
+    name: "Galaga Remix",
+    instructions:
+        "<strong>Galaga Remix:</strong> Move with the arrow keys and press Space to fire. " +
+        "Enemies swoop in patterns&mdash;try to clear the wave!",
+    init() {
+        score = 0;
+        lives = 3;
+        bullets = [];
+        resetPlayer();
+        galagaTime = 0;
+        galagaEnemies = [];
+        const rows = 3;
+        const cols = 8;
+        const startY = 80;
+        for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+                galagaEnemies.push({
+                    baseX: 40 + c * 40,
+                    baseY: startY + r * 35,
+                    w: 24,
+                    h: 18,
+                    offset: Math.random() * Math.PI * 2,
+                    alive: true
+                });
+            }
+        }
+    },
+    update(dt) {
+        shootCooldown -= dt;
+        galagaTime += dt;
+        updatePlayer(dt);
+        tryShoot();
+        updateBullets(dt, 280, -1);
+
+        galagaEnemies.forEach(e => {
+            if (!e.alive) return;
+            const wave = Math.sin(galagaTime * 2 + e.offset) * 16;
+            e.x = e.baseX + wave;
+            e.y = e.baseY + Math.sin(galagaTime + e.offset) * 6;
+        });
+
+        galagaEnemies.forEach(e => {
+            if (!e.alive) return;
+            bullets = bullets.filter(b => {
+                if (rectsOverlap(
+                    { x: b.x, y: b.y, w: b.w, h: b.h },
+                    { x: e.x, y: e.y, w: e.w, h: e.h }
+                )) {
+                    e.alive = false;
+                    score += 15;
+                    return false;
+                }
+                return true;
+            });
+        });
+
+        galagaEnemies.forEach(e => {
+            if (!e.alive) return;
+            if (Math.random() < 0.0008) {
+                e.baseY += 40;
+            }
+            if (e.baseY > player.y - 10) {
+                this.loseLife();
+            }
+        });
+
+        if (galagaEnemies.every(e => !e.alive)) {
+            this.init();
+        }
+    },
+    loseLife() {
+        lives -= 1;
+        resetPlayer();
+        galagaEnemies.forEach(e => e.baseY = 80 + Math.random() * 30);
+        if (lives <= 0) {
+            alert("Game Over! Final score: " + score);
+            this.init();
+        }
+    },
+    draw() {
+        ctx.fillStyle = "#050509";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.fillStyle = "rgba(255,255,255,0.7)";
+        for (let i = 0; i < 50; i++) {
+            const x = (i * 53 + galagaTime * 40) % canvas.width;
+            const y = (i * 97) % canvas.height;
+            ctx.fillRect(x, y, 1, 1);
+        }
+
+        drawPlayer("#ffed4a");
+        drawBullets("#ffffff");
+
+        galagaEnemies.forEach(e => {
+            if (!e.alive) return;
+            ctx.fillStyle = "#ff4d94";
+            ctx.beginPath();
+            ctx.roundRect(e.x, e.y, e.w, e.h, 4);
+            ctx.fill();
+            ctx.fillStyle = "#222";
+            ctx.fillRect(e.x + 4, e.y + 4, e.w - 8, 4);
+        });
+    }
+};
+
+/* Game 3: Mr. Do!-style collector */
+let cherries = [];
+
+const mrDoGame = {
+    name: "Mr. Do! Dash",
+    instructions:
+        "<strong>Mr. Do! Dash:</strong> Use the arrow keys to run around underground and collect all the glowing cherries. " +
+        "This is a simple collecting game inspired by Mr. Do!",
+    init() {
+        score = 0;
+        lives = 3;
+        bullets = [];
+        player = {
+            x: canvas.width / 2 - 10,
+            y: canvas.height / 2 - 10,
+            w: 20,
+            h: 20,
+            speed: 200
+        };
+        cherries = [];
+        const count = 18;
+        for (let i = 0; i < count; i++) {
+            cherries.push({
+                x: randomRange(20, canvas.width - 30),
+                y: randomRange(40, canvas.height - 30),
+                r: 6,
+                collected: false
+            });
+        }
+    },
+    update(dt) {
+        let dx = 0, dy = 0;
+        if (keys["arrowleft"] || keys["a"]) dx -= 1;
+        if (keys["arrowright"] || keys["d"]) dx += 1;
+        if (keys["arrowup"] || keys["w"]) dy -= 1;
+        if (keys["arrowdown"] || keys["s"]) dy += 1;
+
+        const len = Math.hypot(dx, dy) || 1;
+        player.x += (dx / len) * player.speed * dt;
+        player.y += (dy / len) * player.speed * dt;
+
+        player.x = clamp(player.x, 10, canvas.width - player.w - 10);
+        player.y = clamp(player.y, 40, canvas.height - player.h - 10);
+
+        cherries.forEach(ch => {
+            if (!ch.collected) {
+                const box = { x: ch.x - ch.r, y: ch.y - ch.r, w: ch.r * 2, h: ch.r * 2 };
+                if (rectsOverlap(
+                    { x: player.x, y: player.y, w: player.w, h: player.h },
+                    box
+                )) {
+                    ch.collected = true;
+                    score += 5;
+                }
+            }
+        });
+
+        if (cherries.every(ch => ch.collected)) {
+            alert("You collected all the cherries! Score: " + score);
+            this.init();
+        }
+    },
+    draw() {
+        ctx.fillStyle = "#2b170d";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.strokeStyle = "rgba(0,0,0,0.4)";
+        for (let y = 40; y < canvas.height; y += 24) {
+            ctx.beginPath();
+            ctx.moveTo(0, y);
+            ctx.lineTo(canvas.width, y);
+            ctx.stroke();
+        }
+
+        cherries.forEach(ch => {
+            if (ch.collected) return;
+            const glow = Math.sin(Date.now() / 200 + ch.x) * 0.3 + 0.7;
+            ctx.beginPath();
+            ctx.fillStyle = `rgba(255, 64, 129, ${glow})`;
+            ctx.arc(ch.x, ch.y, ch.r + 2, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.fillStyle = "#ffb3d1";
+            ctx.arc(ch.x, ch.y, ch.r, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = "#3bff4b";
+            ctx.beginPath();
+            ctx.moveTo(ch.x, ch.y - ch.r);
+            ctx.lineTo(ch.x, ch.y - ch.r - 10);
+            ctx.stroke();
+        });
+
+        ctx.fillStyle = "#ffd54f";
+        ctx.beginPath();
+        ctx.roundRect(player.x, player.y, player.w, player.h, 6);
+        ctx.fill();
+    }
+};
+
+/* Game 4: Pac-Man-style */
+const tileSize = 28;
+let pacGrid;
+const TILE_EMPTY = 0;
+const TILE_WALL = 1;
+const TILE_DOT = 2;
+
+let pacPlayer;
+
+const pacGame = {
+    name: "Pac-Man Grid",
+    instructions:
+        "<strong>Pac-Man Grid:</strong> Use the arrow keys to move around the grid and eat all the dots. " +
+        "This is a mini maze without ghosts (perfect for a quick school project!).",
+    init() {
+        score = 0;
+        lives = 3;
+
+        const layout = [
+            "###############",
+            "#.............#",
+            "#.###.###.###.#",
+            "#.............#",
+            "#.###.#.#.###.#",
+            "#.....#.#.....#",
+            "###.#.###.#.###",
+            "###.#.....#.###",
+            "###.### ###.###",
+            "#.............#",
+            "#.###.###.###.#",
+            "#.............#",
+            "###############"
+        ];
+
+        pacGrid = [];
+        for (let r = 0; r < layout.length; r++) {
+            const row = [];
+            for (let c = 0; c < layout[r].length; c++) {
+                const ch = layout[r][c];
+                if (ch === "#") row.push(TILE_WALL);
+                else if (ch === ".") row.push(TILE_DOT);
+                else row.push(TILE_EMPTY);
+            }
+            pacGrid.push(row);
+        }
+
+        pacPlayer = {
+            row: 1,
+            col: 1,
+            x: (1 + 0.5) * tileSize,
+            y: (1 + 0.5) * tileSize + 40,
+            speed: 7,
+            dirRow: 0,
+            dirCol: 1,
+            nextDirRow: 0,
+            nextDirCol: 1
+        };
+    },
+    update(dt) {
+        if (keys["arrowleft"]) { pacPlayer.nextDirRow = 0; pacPlayer.nextDirCol = -1; }
+        else if (keys["arrowright"]) { pacPlayer.nextDirRow = 0; pacPlayer.nextDirCol = 1; }
+        else if (keys["arrowup"]) { pacPlayer.nextDirRow = -1; pacPlayer.nextDirCol = 0; }
+        else if (keys["arrowdown"]) { pacPlayer.nextDirRow = 1; pacPlayer.nextDirCol = 0; }
+
+        const r = pacPlayer.row;
+        const c = pacPlayer.col;
+
+        const nr = r + pacPlayer.nextDirRow;
+        const nc = c + pacPlayer.nextDirCol;
+        if (!this.isWall(nr, nc)) {
+            pacPlayer.dirRow = pacPlayer.nextDirRow;
+            pacPlayer.dirCol = pacPlayer.nextDirCol;
+        }
+
+        const tr = r + pacPlayer.dirRow;
+        const tc = c + pacPlayer.dirCol;
+        if (!this.isWall(tr, tc)) {
+            const pxSpeed = pacPlayer.speed * tileSize;
+            const moveX = pacPlayer.dirCol * pxSpeed * dt;
+            const moveY = pacPlayer.dirRow * pxSpeed * dt;
+
+            pacPlayer.x += moveX;
+            pacPlayer.y += moveY;
+
+            pacPlayer.col = Math.round((pacPlayer.x / tileSize) - 0.5);
+            pacPlayer.row = Math.round(((pacPlayer.y - 40) / tileSize) - 0.5);
+        }
+
+        if (this.isInside(pacPlayer.row, pacPlayer.col) &&
+            pacGrid[pacPlayer.row][pacPlayer.col] === TILE_DOT) {
+            pacGrid[pacPlayer.row][pacPlayer.col] = TILE_EMPTY;
+            score += 2;
+        }
+
+        let anyDot = false;
+        for (let r2 = 0; r2 < pacGrid.length; r2++) {
+            for (let c2 = 0; c2 < pacGrid[r2].length; c2++) {
+                if (pacGrid[r2][c2] === TILE_DOT) {
+                    anyDot = true;
+                    break;
+                }
+            }
+            if (anyDot) break;
+        }
+
+        if (!anyDot) {
+            alert("You ate all the dots! Score: " + score);
+            this.init();
+        }
+    },
+    isInside(r, c) {
+        return r >= 0 && r < pacGrid.length && c >= 0 && c < pacGrid[0].length;
+    },
+    isWall(r, c) {
+        if (!this.isInside(r, c)) return true;
+        return pacGrid[r][c] === TILE_WALL;
+    },
+    draw() {
+        ctx.fillStyle = "#050509";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        const offsetY = 40;
+
+        for (let r = 0; r < pacGrid.length; r++) {
+            for (let c = 0; c < pacGrid[r].length; c++) {
+                const x = c * tileSize;
+                const y = r * tileSize + offsetY;
+                if (pacGrid[r][c] === TILE_WALL) {
+                    ctx.fillStyle = "#1e2a78";
+                    ctx.fillRect(x, y, tileSize, tileSize);
+                    ctx.strokeStyle = "#4f6bff";
+                    ctx.strokeRect(x + 2, y + 2, tileSize - 4, tileSize - 4);
+                } else {
+                    ctx.fillStyle = "#050509";
+                    ctx.fillRect(x, y, tileSize, tileSize);
+                    if (pacGrid[r][c] === TILE_DOT) {
+                        ctx.fillStyle = "#ffeb3b";
+                        ctx.beginPath();
+                        ctx.arc(x + tileSize / 2, y + tileSize / 2, 3, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+            }
+        }
+
+        ctx.fillStyle = "#ffeb3b";
+        const mouth = Math.sin(Date.now() / 100) * 0.4 + 0.6;
+        const angle = Math.atan2(pacPlayer.dirRow, pacPlayer.dirCol) || 0;
+        const start = angle + mouth * 0.7;
+        const end = angle + Math.PI * 2 - mouth * 0.7;
+        ctx.beginPath();
+        ctx.moveTo(pacPlayer.x, pacPlayer.y);
+        ctx.arc(pacPlayer.x, pacPlayer.y, tileSize / 2 - 4, start, end);
+        ctx.closePath();
+        ctx.fill();
+    }
+};
+
+/* Game switching */
+const games = {
+    centipede: centipedeGame,
+    galaga: galagaGame,
+    mrdo: mrDoGame,
+    pacman: pacGame
+};
+
+function setGame(name) {
+    if (!games[name]) return;
+    activeGame = name;
+    const g = games[name];
+    gameNameEl.textContent = g.name;
+    instructionsEl.innerHTML = g.instructions;
+    shootCooldown = 0;
+    g.init();
+    updateHUD();
+}
+
+function updateHUD() {
+    scoreEl.textContent = score;
+    livesEl.textContent = lives;
+}
+
+document.querySelectorAll(".game-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+        document.querySelectorAll(".game-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const gameId = btn.getAttribute("data-game");
+        setGame(gameId);
+    });
+});
+
+/* Main loop */
+function loop(timestamp) {
+    const dt = (timestamp - lastTime) / 1000 || 0;
+    lastTime = timestamp;
+
+    const g = games[activeGame];
+    if (g) {
+        g.update(dt);
+        g.draw();
+    }
+    updateHUD();
+
+    requestAnimationFrame(loop);
+}
+
+setGame("centipede");
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
